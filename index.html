@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Architecture Portfolio</title>
+<style>
+    /* General Styles */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, sans-serif; background: #f0f0f0; color: #000; overflow: hidden; user-select: none; }
+    .c { height: 100vh; display: flex; flex-direction: column; padding: 24px; }
+
+    /* Header & Controls */
+    .h { display: flex; justify-content: flex-end; align-items: flex-start; margin-bottom: 40px; }
+
+    .title {font-family: 'Times New Roman', serif; letter-spacing: -1px; font-size: 48px; font-weight: 400; color: #000; line-height: 1.1; margin-bottom: 60px; position: absolute; top: 24px; left: 24px; }
+    
+    /* Main Content (Table) */
+    .m { flex: 1; position: relative; display: flex; margin-top: 120px; /* Adjusted margin to make space for the absolute positioned title */ }
+    .ts { flex: 1; position: relative; }
+
+    /* Audio Controls Cluster */
+    .ctrl { width: 300px; height: fit-content; }
+    .ctrl h3 { font-size: 16px; font-weight: 500; margin-bottom: 20px; color: #000; }
+    .g { margin-bottom: 20px; }
+    .l { display: block; font-size: 12px; color: #666; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .5px; }
+    .sb { display: flex; align-items: center; gap: 12px; }
+    .s { flex: 1; height: 4px; background: #e0e0e0; border-radius: 2px; outline: none; -webkit-appearance: none; }
+    .s::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; background: #000; border-radius: 50%; cursor: pointer; }
+    .s::-moz-range-thumb { width: 16px; height: 16px; background: #000; border-radius: 50%; border: none; cursor: pointer; }
+    .v { font-size: 12px; color: #666; min-width: 70px; text-align: right; }
+    .sel { width: 100%; padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; background: white; font-size: 12px; color: #000; }
+    .btns { display: flex; gap: 8px; margin-top: 20px; }
+    .btn { flex: 1; padding: 10px 16px; border: 1px solid #ccc; border-radius: 4px; background: white; color: #000; font-size: 12px; cursor: pointer; transition: all .15s; }
+    .btn:hover { background: #f5f5f5; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn.p { background: #000; color: white; border-color: #000; }
+    .btn.p:hover { background: #333; transform: translateY(-1px); }
+
+    /* Table Specific Styles */
+    .con { width: 100%; height: 600px; position: relative; overflow: hidden; background: transparent; border: none; }
+    .tw { height: 100%; position: relative; overflow: hidden; }
+    .ind { position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); background: rgba(255, 215, 0); z-index: 1; pointer-events: none; }
+    .tb { width: 100%; border-collapse: separate; border-spacing: 0 3px; transition: transform .25s cubic-bezier(.25,.46,.45,.94); position: relative; z-index: 1; }
+    .tb thead { position: sticky; top: 0; z-index: 8; }
+    .tb th { background: transparent; color: #000; padding: 12px 16px; text-align: left; font-weight: 500; font-size: 12px; border-bottom: 2px solid #000; border-right: 1px solid #aaa; }
+    .tb th:last-child { border-right: none; }
+    .tb td { padding: 12px 16px; font-size: 12px; color: #000; border-top: 1px solid #000; border-right: 1px solid #000; background: transparent; }
+    .tb td:last-child { border-right: none; }
+
+    .tb tbody tr { height: 40px; cursor: default; opacity: .25; transition: all .2s ease; position: relative; z-index: 2; }
+    .tb tbody tr.a { opacity: 1!important; z-index: 15!important; position: relative; font-weight: 500; transform: scale(1.02); }
+    .tb tbody tr.a td { background: transparent !important; color: #000 !important; font-weight: 500 !important; border-top: none; border-right: none !important; opacity: 1 !important; }
+
+    .sno { width: 60px; text-align: center; font-weight: 500; }
+    .name { font-weight: 500; min-width: 120px; }
+    .loc { text-transform: uppercase; letter-spacing: .5px; min-width: 100px; }
+    .type { display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: .5px; min-width: 140px; }
+    .type::before { content: '■'; font-size: 8px; }
+    .sc { text-transform: uppercase; letter-spacing: .5px; min-width: 100px; }
+    .yr { min-width: 60px; }
+    .st { text-transform: uppercase; letter-spacing: .5px; font-weight: 500; min-width: 120px; }
+    .es { margin-top: 16px; padding: 8px 12px; background: #f9f9f9; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 11px; color: #666; text-align: center; display: none; }
+    .es.ok { background: #e8f5e8; color: #2d5a2d; border-color: #4caf50; }
+
+    /* Media Queries */
+    @media (max-width: 1200px) { .title { font-size: 36px; } }
+    @media (max-width: 768px) { .c { padding: 16px; } .title { font-size: 28px; position: static; margin-bottom: 40px;} .m {margin-top: 0;} .h { flex-direction: column; gap: 20px; justify-content: flex-start; } .ctrl{ align-self: flex-end;} }
+</style>
+</head>
+<body>
+<div class="c">
+    <div class="h">
+        <div class="ctrl">
+            <div class="g" style="display:none;"><label class="l">Waveform</label><select id="w" class="sel"><option value="sine" selected>Sine</option><option value="sawtooth">Sawtooth</option><option value="square">Square</option><option value="triangle">Triangle</option></select></div>
+            <div class="g"><label class="l">Frequency</label><div class="sb"><input type="range" id="f" class="s" min="200" max="800" value="500" step="10"><span id="fv" class="v">500 Hz</span></div></div>
+            <div class="g"><label class="l">Volume</label><div class="sb"><input type="range" id="v" class="s" min="0" max="2" value="2" step="0.025"><span id="vv" class="v">2.00</span></div></div>
+            <div class="g"><label class="l">Delay</label><div class="sb"><input type="range" id="d" class="s" min="0.005" max="0.2" value="0.012" step="0.001"><span id="dv" class="v">12 ms</span></div></div>
+            <div class="btns">
+                <div class="sel" style="text-align:center; padding: 10px 16px;" id="waveform-selector">Sine</div>
+                <button id="test" class="btn">Test</button>
+                <button id="exp" class="btn p">Download</button>
+                <button id="upload" class="btn">Upload</button>
+            </div>
+            <input type="file" id="file-input" accept="audio/wav" style="display: none;">
+            <div id="stat" class="es">Ready</div>
+            <div id="playback-section" style="display:none; margin-top:20px;">
+                <h4 style="font-size: 14px; font-weight: 500; margin-bottom: 10px; color: #000;">Uploaded Audio</h4>
+                <audio id="audio-player" controls style="width: 100%;"></audio>
+            </div>
+        </div>
+    </div>
+    
+    <h1 class="title">Architecture and Urban Design<br>practice based in Bangalore, India</h1>
+
+    <div class="m">
+        <div class="ts">
+            <div class="con">
+                <div class="tw">
+                    <table class="tb" id="t">
+                    <div class="ind"></div>
+
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Project</th>
+                                <th>Location</th>
+                                <th>Typology</th>
+                                <th>Scale</th>
+                                <th>Year</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="b">
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+class P {
+    constructor() {
+        this.b = document.getElementById('b');
+        this.t = document.getElementById('t');
+        this.con = document.querySelector('.con');
+        this.i = 0;
+        this.h = 43; // Adjusted for row height + border-spacing
+        this.hh = 40; 
+        this.total = 0; 
+        this.st = 0; 
+        this.playing = false; 
+        this.ctx = null; 
+        this.sa = 0;
+        this.set = { waveform: 'sine', freq: 500, vol: 2.0, dur: 0.012 };
+        this.data = [
+            { sno: 1, project: "Cloud Forest", location: "BANGALORE", typology: "WORKSPACE", scale: "LARGE SCALE", year: "2020", status: "DESIGN STAGE" },
+            { sno: 2, project: "Cloud Forest", location: "CHENNAI", typology: "RESIDENTIAL", scale: "LARGE SCALE", year: "2004", status: "COMPLETED" },
+            { sno: 3, project: "Cloud Forest", location: "NEW DELHI", typology: "INDUSTRIAL", scale: "SMALL SCALE", year: "2009", status: "COMPLETED" },
+            { sno: 4, project: "Cloud Forest", location: "COIMBATORE", typology: "HEALTHCARE", scale: "LARGE SCALE", year: "2020", status: "COMPLETED" },
+            { sno: 5, project: "Cloud Forest", location: "BANGALORE", typology: "PLACE OF WORSHIP", scale: "MEDIUM SCALE", year: "2021", status: "DESIGN STAGE" },
+            { sno: 6, project: "Cloud Forest", location: "AMRITSAR", typology: "HEALTHCARE", scale: "SMALL SCALE", year: "2024", status: "COMPLETED" },
+            { sno: 7, project: "Cloud Forest", location: "GURGAON", typology: "HEALTHCARE", scale: "MEDIUM SCALE", year: "2000", status: "COMPLETED" },
+            { sno: 8, project: "Cloud Forest", location: "BANGALORE", typology: "PLACE OF WORSHIP", scale: "SMALL SCALE", year: "2001", status: "COMPLETED" },
+            { sno: 9, project: "Cloud Forest", location: "NEW YORK", typology: "RESIDENTIAL", scale: "SMALL SCALE", year: "1998", status: "ON SITE" },
+            { sno: 10, project: "Cloud Forest", location: "CHENNAI", typology: "PLACE OF WORSHIP", scale: "MEDIUM SCALE", year: "2021", status: "COMPLETED" },
+            { sno: 11, project: "Cloud Forest", location: "COIMBATORE", typology: "HEALTHCARE", scale: "LARGE SCALE", year: "2020", status: "COMPLETED" },
+            { sno: 12, project: "Cloud Forest", location: "MUMBAI", typology: "WORKSPACE", scale: "SMALL SCALE", year: "2020", status: "COMPLETED" },
+            { sno: 13, project: "Cloud Forest", location: "SRINAGAR", typology: "RESIDENTIAL", scale: "SMALL SCALE", year: "2022", status: "COMPLETED" },
+            { sno: 14, project: "Cloud Forest", location: "VADODARA", typology: "WORKSPACE", scale: "SMALL SCALE", year: "2005", status: "ON SITE" },
+            { sno: 15, project: "Cloud Forest", location: "BANGALORE", typology: "PLACE OF WORSHIP", scale: "SMALL SCALE", year: "2005", status: "COMPLETED" }
+        ];
+        this.waveforms = ['sine', 'square', 'sawtooth', 'triangle'];
+        this.currentWaveformIndex = 0;
+        this.init();
+    }
+    init() { this.audio(); this.pop(); this.ev(); this.ctrl(); this.setA(0); this.pos(); }
+    audio() {
+        try {
+            this.ctx = new(window.AudioContext || window.webkitAudioContext)();
+            const resumeContext = () => {
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+                document.removeEventListener('click', resumeContext);
+                document.removeEventListener('keydown', resumeContext);
+                document.removeEventListener('touchstart', resumeContext);
+            };
+            document.addEventListener('click', resumeContext);
+            document.addEventListener('keydown', resumeContext);
+            document.addEventListener('touchstart', resumeContext);
+        } catch (e) {
+            console.error("Web Audio API is not supported in this browser.", e);
+        }
+    }
+    play() { if (!this.ctx || this.ctx.state !== 'running' || this.playing) return; this.playing = true; try { const o = this.ctx.createOscillator(); const g = this.ctx.createGain(); o.connect(g); g.connect(this.ctx.destination); o.type = this.set.waveform; const n = this.ctx.currentTime; o.frequency.setValueAtTime(this.set.freq, n); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(Math.min(this.set.vol, 2), n + 0.001); g.gain.exponentialRampToValueAtTime(0.001, n + this.set.dur); o.start(n); o.stop(n + this.set.dur); setTimeout(() => this.playing = false, this.set.dur * 1000 + 10) } catch (e) { this.playing = false } }
+    exp() { if (!this.ctx) return; const s = document.getElementById('stat'); s.textContent = 'Preparing export...'; s.className = 'es'; s.style.display = 'block'; try { const sr = 48000; const dur = this.set.dur; const len = Math.floor(sr * dur); const off = new OfflineAudioContext(1, len, sr); const o = off.createOscillator(); const g = off.createGain(); o.connect(g); g.connect(off.destination); o.type = this.set.waveform; o.frequency.setValueAtTime(this.set.freq, 0); g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(Math.min(this.set.vol, 2), 0.001); g.gain.exponentialRampToValueAtTime(0.001, dur); o.start(0); o.stop(dur); off.startRendering().then(buf => this.dl(buf)).catch(err => { s.textContent = `Render failed: ${err}`; s.style.display = 'block'; setTimeout(() => s.style.display = 'none', 4000); }); } catch (e) { s.textContent = 'Export failed.'; s.style.display = 'block'; setTimeout(() => s.style.display = 'none', 4000); } }
+    dl(buf) { const len = buf.length; const sr = buf.sampleRate; const data = buf.getChannelData(0); const ab = new ArrayBuffer(44 + len * 2); const view = new DataView(ab); const ws = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)) }; ws(0, 'RIFF'); view.setUint32(4, 36 + len * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true); ws(36, 'data'); view.setUint32(40, len * 2, true); let offset = 44; for (let i = 0; i < len; i++) { const sample = Math.max(-1, Math.min(1, data[i])); view.setInt16(offset, sample * 0x7FFF, true); offset += 2 } const blob = new Blob([ab], { type: 'audio/wav' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url;
+        const filename = `${this.set.waveform}_${this.set.freq}Hz_${String(this.set.vol.toFixed(2)).replace('.','-')}vol_${Math.round(this.set.dur*1000)}ms.wav`;
+        a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); const s = document.getElementById('stat'); s.textContent = 'Exported! Check your downloads.'; s.className = 'es ok'; s.style.display = 'block'; setTimeout(() => s.style.display = 'none', 4000) }
+    ctrl() {
+        const waveformSelector = document.getElementById('waveform-selector');
+        waveformSelector.addEventListener('click', () => {
+            this.currentWaveformIndex = (this.currentWaveformIndex + 1) % this.waveforms.length;
+            this.set.waveform = this.waveforms[this.currentWaveformIndex];
+            waveformSelector.textContent = this.set.waveform.charAt(0).toUpperCase() + this.set.waveform.slice(1);
+        });
+
+        const sliders = [{ id: 'f', prop: 'freq', suffix: ' Hz' }, { id: 'v', prop: 'vol', suffix: '' }, { id: 'd', prop: 'dur', suffix: ' ms', mult: 1000 }];
+        sliders.forEach(({ id, prop, suffix, mult = 1 }) => { const sl = document.getElementById(id); const val = document.getElementById(id + 'v'); if (sl && val) { sl.addEventListener('input', e => { const v = parseFloat(e.target.value); this.set[prop] = v; val.textContent = (v * mult).toFixed(mult === 1000 ? 0 : 2) + suffix }) } });
+        document.getElementById('test').addEventListener('click', () => this.play());
+        document.getElementById('exp').addEventListener('click', () => this.exp());
+        
+        // --- New Upload Logic ---
+        const uploadBtn = document.getElementById('upload');
+        const fileInput = document.getElementById('file-input');
+        const playbackSection = document.getElementById('playback-section');
+        const audioPlayer = document.getElementById('audio-player');
+        const stat = document.getElementById('stat');
+
+        uploadBtn.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const url = URL.createObjectURL(file);
+                audioPlayer.src = url;
+                playbackSection.style.display = 'block';
+                stat.textContent = `Loaded: ${file.name}`;
+                stat.className = 'es ok';
+                stat.style.display = 'block';
+                setTimeout(() => { stat.style.display = 'none' }, 4000);
+            }
+        });
+    }
+    pop() { this.b.innerHTML = ''; this.data.forEach((p, idx) => { const row = document.createElement('tr'); row.innerHTML = `<td class="sno">${p.sno}</td><td class="name">${p.project}</td><td class="loc">${p.location}</td><td class="type">${p.typology}</td><td class="sc">${p.scale}</td><td class="yr">${p.year}</td><td class="st">${p.status}</td>`; row.dataset.index = idx; this.b.appendChild(row) }); this.total = this.data.length }
+    ev() { document.addEventListener('wheel', e => { e.preventDefault(); this.sa += e.deltaY * 0.2; if (Math.abs(this.sa) >= 25) { const dir = this.sa > 0 ? 1 : -1; this.scr(dir); this.sa = 0 } }, { passive: false }); let kr = false; document.addEventListener('keydown', e => { if (e.repeat && kr) return; kr = true; switch (e.key) { case 'ArrowUp': case 'k': e.preventDefault(); this.scr(-1); break; case 'ArrowDown': case 'j': e.preventDefault(); this.scr(1); break } setTimeout(() => kr = false, 100) }); let ts = 0; document.addEventListener('touchstart', e => ts = e.touches[0].clientY, { passive: true }); document.addEventListener('touchmove', e => { const diff = ts - e.touches[0].clientY; if (Math.abs(diff) > 30) { this.scr(diff > 0 ? 1 : -1); ts = e.touches[0].clientY } }, { passive: true }); document.addEventListener('selectstart', e => e.preventDefault()); document.addEventListener('contextmenu', e => e.preventDefault()); }
+    scr(dir) { const now = Date.now(); if (now - this.st < 80) return; this.st = now; const newIdx = Math.max(0, Math.min(this.total - 1, this.i + dir)); if (newIdx !== this.i) { this.setA(newIdx); this.play() } }
+    setA(idx) { const rows = this.b.querySelectorAll('tr'); rows.forEach(row => row.classList.remove('a')); this.i = idx; const ar = rows[idx]; if (ar) { ar.classList.add('a'); this.pos() } }
+    pos() { const ch = this.con.offsetHeight; const yp = ch / 2; const arp = this.hh + (this.i * this.h) + (this.h / 2); const offset = yp - arp; this.t.style.transform = `translateY(${offset}px)` }
+}
+document.addEventListener('DOMContentLoaded', () => new P())
+</script>
+</body></html>
